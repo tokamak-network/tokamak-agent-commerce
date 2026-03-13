@@ -1,0 +1,16 @@
+{
+  "name": "tokamak-agent-commerce",
+  "private": true,
+  "workspaces": [
+    "packages/contracts",
+    "packages/agents",
+    "packages/viz"
+  ],
+  "scripts": {
+    "build:contracts": "npm run compile -w packages/contracts",
+    "deploy:local": "npm run deploy:local -w packages/contracts",
+    "start:node": "npm run node -w packages/contracts",
+    "run:agents": "npm run start -w packages/agents",
+    "start:viz": "npm run dev -w packages/viz"
+  }
+}
