@@ -25,7 +25,7 @@ export class PaymentAgent extends AgentBase {
       console.log(`PaymentAgent: Processing payment of ${amount} ${currency} for "${item}"`);
 
       // Actual ETH transfer on local network
-      const tx = await this.wallet.sendTransaction({
+      const tx = await this.signer.sendTransaction({
         to: this.merchantAddress,
         value: ethers.parseEther(amount.toString()),
       });

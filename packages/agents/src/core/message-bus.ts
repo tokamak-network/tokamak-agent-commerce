@@ -1,5 +1,3 @@
-import { EventEmitter } from "events";
-
 export interface AgentMessage {
   id: string;
   from: string;
@@ -10,9 +8,14 @@ export interface AgentMessage {
   timestamp: number;
 }
 
+type Handler = (msg: AgentMessage) => void | Promise<void>;
+
 export class MessageBus {
-  private emitter = new EventEmitter();
+  private handlers = new Map<string, Handler[]>();
+  private globalHandlers: Handler[] = [];
   private history: AgentMessage[] = [];
+  private queue: AgentMessage[] = [];
+  private processing = false;
 
   send(msg: Omit<AgentMessage, "id" | "timestamp">): AgentMessage {
     const full: AgentMessage = {
@@ -21,17 +24,37 @@ export class MessageBus {
       timestamp: Date.now(),
     };
     this.history.push(full);
-    this.emitter.emit(msg.to, full);
-    this.emitter.emit("*", full);
+    this.queue.push(full);
+    this.processQueue();
     return full;
   }
 
-  subscribe(agentName: string, handler: (msg: AgentMessage) => void): void {
-    this.emitter.on(agentName, handler);
+  private async processQueue(): Promise<void> {
+    if (this.processing) return;
+    this.processing = true;
+
+    while (this.queue.length > 0) {
+      const msg = this.queue.shift()!;
+      const handlers = this.handlers.get(msg.to) ?? [];
+      for (const handler of handlers) {
+        await handler(msg);
+      }
+      for (const handler of this.globalHandlers) {
+        await handler(msg);
+      }
+    }
+
+    this.processing = false;
   }
 
-  onAll(handler: (msg: AgentMessage) => void): void {
-    this.emitter.on("*", handler);
+  subscribe(agentName: string, handler: Handler): void {
+    const list = this.handlers.get(agentName) ?? [];
+    list.push(handler);
+    this.handlers.set(agentName, list);
+  }
+
+  onAll(handler: Handler): void {
+    this.globalHandlers.push(handler);
   }
 
   getHistory(): AgentMessage[] {

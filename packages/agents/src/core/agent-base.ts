@@ -19,7 +19,7 @@ export const REPUTATION_ABI = [
 export interface AgentConfig {
   name: string;
   role: string;
-  wallet: ethers.Wallet;
+  signer: ethers.Signer;
   bus: MessageBus;
   logger: Logger;
   contracts: {
@@ -31,7 +31,7 @@ export interface AgentConfig {
 export abstract class AgentBase {
   readonly name: string;
   readonly role: string;
-  readonly wallet: ethers.Wallet;
+  readonly signer: ethers.Signer;
   protected bus: MessageBus;
   protected logger: Logger;
   protected contracts: AgentConfig["contracts"];
@@ -40,7 +40,7 @@ export abstract class AgentBase {
   constructor(config: AgentConfig) {
     this.name = config.name;
     this.role = config.role;
-    this.wallet = config.wallet;
+    this.signer = config.signer;
     this.bus = config.bus;
     this.logger = config.logger;
     this.contracts = config.contracts;
@@ -72,7 +72,7 @@ export abstract class AgentBase {
       category: "register",
       from: this.name,
       action: `registered as agent #${this.agentId}`,
-      details: { agentId: this.agentId, uri, address: this.wallet.address },
+      details: { agentId: this.agentId, uri, address: await this.signer.getAddress() },
       txHash: receipt.hash,
     });
 

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+artifacts/
+cache/
+typechain-types/
+deployed-addresses.json
+events.json
+packages/viz/public/events.json
