@@ -11,6 +11,7 @@
     "deploy:local": "npm run deploy:local -w packages/contracts",
     "start:node": "npm run node -w packages/contracts",
     "run:agents": "npm run start -w packages/agents",
+    "run:demo": "npm run demo -w packages/agents",
     "start:viz": "npm run dev -w packages/viz"
   }
 }
